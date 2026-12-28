@@ -41,23 +41,27 @@ jobs:
           export JO_ENGINE_DIR=/tmp/joengine/jo_engine
           export PATH="/tmp/joengine/Compiler/LINUX/bin:$PATH"
           make clean
-          make JO_GLOBAL_DEFINES="-DJO_COMPILE_WITH_3D_SUPPORT -DJO_COMPILE_USING_SGL -Isrc -Ireference/z_treme -Ireference/sonic_r" 2>&1 | tee /tmp/build.log
-          make iso 2>&1 | tee -a /tmp/build.log || true
+          make JO_GLOBAL_DEFINES="-DJO_COMPILE_WITH_3D_SUPPORT -DJO_COMPILE_USING_SGL -Isrc -Ireference/z_treme -Ireference/sonic_r"
 
-      - name: Paketera utdata (.cue / .iso / .bin)
+      - name: Skapa komplett Sega Saturn ISO & CUE
         run: |
-          mkdir -p build_output
-          find /tmp/joengine -name "*.cue" -o -name "*.iso" -o -name "sl.bin" -o -name "game.elf" | xargs -I {} cp {} build_output/ 2>/dev/null || true
+          PROJ_DIR="/tmp/joengine/Projects/SonicFusionSaturn"
+          mkdir -p build_output /tmp/saturn_disc
 
-          # Om Jo Engine bara skapade sl.bin utan ISO/CUE, paketera den med Saturn IP.BIN
-          if [ -f build_output/sl.bin ] && [ ! -f build_output/game.iso ]; then
-            mkdir -p /tmp/saturn_disc
-            cp build_output/sl.bin /tmp/saturn_disc/0.BIN
-            IP_BIN=$(find /tmp/joengine -name "IP.BIN" | head -n 1)
+          # Hitta alla genererade binärfiler i projektet
+          find "${PROJ_DIR}" -maxdepth 3 -type f \( -name "*.bin" -o -name "*.iso" -o -name "*.elf" \) -exec cp {} build_output/ \;
+
+          # Hitta spelbinären (sl.bin eller game.bin eller liknande) och packa med IP.BIN
+          GAME_BIN=$(find build_output -name "*.bin" ! -name "IP.BIN" | head -n 1)
+          IP_BIN=$(find /tmp/joengine -name "IP.BIN" | head -n 1)
+
+          if [ -n "${GAME_BIN}" ] && [ -n "${IP_BIN}" ]; then
+            cp "${GAME_BIN}" /tmp/saturn_disc/0.BIN
             genisoimage -sysid "SEGA SATURN" -volid "SONIC_FUSION" -generic-boot "${IP_BIN}" -o build_output/SonicFusionSaturn.iso /tmp/saturn_disc
             printf 'FILE "SonicFusionSaturn.iso" BINARY\n  TRACK 01 MODE1/2048\n    INDEX 01 00:00:00\n' > build_output/SonicFusionSaturn.cue
           fi
-          ls -la build_output/
+
+          ls -lh build_output/
 
       - name: Ladda upp Saturn CD Artifact
         uses: actions/upload-artifact@v4
