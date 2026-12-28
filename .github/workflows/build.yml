@@ -42,18 +42,21 @@ jobs:
           export PATH="/tmp/joengine/Compiler/LINUX/bin:$PATH"
           make clean
           make JO_GLOBAL_DEFINES="-DJO_COMPILE_WITH_3D_SUPPORT -DJO_COMPILE_USING_SGL -Isrc -Ireference/z_treme -Ireference/sonic_r" 2>&1 | tee /tmp/build.log
+          make iso 2>&1 | tee -a /tmp/build.log || true
 
-      - name: Ladda upp bygglogg vid fel
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: /tmp/build.log
-
-      - name: Paketera utdata (.cue / .bin / .iso)
+      - name: Paketera utdata (.cue / .iso / .bin)
         run: |
           mkdir -p build_output
-          find /tmp/joengine/Projects/SonicFusionSaturn -maxdepth 3 \( -name "*.cue" -o -name "*.bin" -o -name "*.iso" -o -name "*.elf" \) -exec cp {} build_output/ \;
+          find /tmp/joengine -name "*.cue" -o -name "*.iso" -o -name "sl.bin" -o -name "game.elf" | xargs -I {} cp {} build_output/ 2>/dev/null || true
+
+          # Om Jo Engine bara skapade sl.bin utan ISO/CUE, paketera den med Saturn IP.BIN
+          if [ -f build_output/sl.bin ] && [ ! -f build_output/game.iso ]; then
+            mkdir -p /tmp/saturn_disc
+            cp build_output/sl.bin /tmp/saturn_disc/0.BIN
+            IP_BIN=$(find /tmp/joengine -name "IP.BIN" | head -n 1)
+            genisoimage -sysid "SEGA SATURN" -volid "SONIC_FUSION" -generic-boot "${IP_BIN}" -o build_output/SonicFusionSaturn.iso /tmp/saturn_disc
+            printf 'FILE "SonicFusionSaturn.iso" BINARY\n  TRACK 01 MODE1/2048\n    INDEX 01 00:00:00\n' > build_output/SonicFusionSaturn.cue
+          fi
           ls -la build_output/
 
       - name: Ladda upp Saturn CD Artifact
