@@ -1,11 +1,16 @@
 #include "stage_render.h"
 
 static jo_3d_mesh player_mesh;
-static jo_3d_mesh floor_tile;
+static jo_3d_quad floor_tile;
+static jo_vertice floor_vertices[4] = JO_3D_PLANE_VERTICES(32);
 
 void fusion_render_init(void) {
+    /* Spelarens 3D-kub (VDP1 mesh) */
     jo_3d_create_cube(&player_mesh, JO_COLOR_Blue);
-    jo_3d_create_plane(&floor_tile, JO_COLOR_Green);
+
+    /* Golvplatta (VDP1 quad – Saturns inbyggda polygonformat) */
+    jo_3d_create_plane(&floor_tile, floor_vertices);
+    jo_3d_set_color(&floor_tile, JO_COLOR_Green);
 }
 
 void fusion_render_scene(const FusionPlayer *p, const FusionCamera *cam) {
@@ -48,7 +53,7 @@ void fusion_render_scene(const FusionPlayer *p, const FusionCamera *cam) {
                 spin_angle += DEGtoANG(25);
                 slRotX(spin_angle);
             }
-            jo_3d_draw(&player_mesh);
+            jo_3d_mesh_draw(&player_mesh);
         }
         jo_3d_pop_matrix();
     }
