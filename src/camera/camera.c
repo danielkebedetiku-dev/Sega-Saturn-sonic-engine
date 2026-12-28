@@ -1,0 +1,39 @@
+#include "camera.h"
+
+void fusion_camera_init(FusionCamera *cam) {
+    cam->pos.x = 0;
+    cam->pos.y = INT_TO_FX(25);
+    cam->pos.z = INT_TO_FX(-60);
+    cam->dist  = INT_TO_FX(55);
+    cam->height = INT_TO_FX(22);
+}
+
+void fusion_camera_update(FusionCamera *cam, const FusionPlayer *p) {
+    FusionVec3 desired;
+    FIXED sin_yaw = slSin(p->yaw);
+    FIXED cos_yaw = slCos(p->yaw);
+
+    if (p->mode == MODE_3DBLAST_SPECIAL) {
+        desired.x = FX_MUL(p->pos.x, FLOAT_TO_FX(0.5f));
+        desired.y = p->pos.y + INT_TO_FX(28);
+        desired.z = p->pos.z - INT_TO_FX(65);
+    } else {
+        desired.x = p->pos.x - FX_MUL(sin_yaw, cam->dist);
+        desired.y = p->pos.y + cam->height;
+        desired.z = p->pos.z - FX_MUL(cos_yaw, cam->dist);
+    }
+
+    cam->pos.x += (desired.x - cam->pos.x) >> 2;
+    cam->pos.y += (desired.y - cam->pos.y) >> 2;
+    cam->pos.z += (desired.z - cam->pos.z) >> 2;
+
+    cam->target.x = p->pos.x;
+    cam->target.y = p->pos.y + INT_TO_FX(8);
+    cam->target.z = p->pos.z;
+
+    slLookAt(
+        (FIXED *)&cam->pos,
+        (FIXED *)&cam->target,
+        p->roll
+    );
+}
