@@ -25,15 +25,13 @@ jobs:
           HOST="https://github.com"
           REPO="johannes-fetz/joengine.git"
           git clone --depth 1 "${HOST}/${REPO}" /tmp/joengine
+          sed -i 's/ makefile//g' /tmp/joengine/Compiler/COMMON/jo_engine_makefile
 
       - name: Kopiera projektet till Jo Engine och kompilera
         run: |
           mkdir -p /tmp/joengine/Projects/SonicFusionSaturn
           cp -r * /tmp/joengine/Projects/SonicFusionSaturn/
           cd /tmp/joengine/Projects/SonicFusionSaturn
-          [ -f Makefile ] && [ ! -f makefile ] && cp Makefile makefile || true
-          [ -f makefile ] && [ ! -f Makefile ] && cp makefile Makefile || true
-          touch makefile
           export JO_ENGINE_DIR=/tmp/joengine/jo_engine
           export PATH="/tmp/joengine/Compiler/LINUX/bin:$PATH"
           make clean
