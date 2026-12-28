@@ -30,17 +30,21 @@ jobs:
         run: |
           mkdir -p /tmp/joengine/Projects/SonicFusionSaturn
           cp -r * /tmp/joengine/Projects/SonicFusionSaturn/
-          export JO_ENGINE_DIR=/tmp/joengine
-          export PATH="/tmp/joengine/Compiler/LINUX/bin:$PATH"
           cd /tmp/joengine/Projects/SonicFusionSaturn
+          [ -f Makefile ] && [ ! -f makefile ] && cp Makefile makefile || true
+          [ -f makefile ] && [ ! -f Makefile ] && cp makefile Makefile || true
+          touch makefile
+          export JO_ENGINE_DIR=/tmp/joengine/jo_engine
+          export PATH="/tmp/joengine/Compiler/LINUX/bin:$PATH"
           make clean
-          make JO_ENGINE_DIR=/tmp/joengine
+          make
 
-      - name: Paketera utdata (.cue / .bin)
+      - name: Paketera utdata (.cue / .bin / .iso)
         run: |
           mkdir -p build_output
           cp /tmp/joengine/Projects/SonicFusionSaturn/*.cue build_output/ 2>/dev/null || true
           cp /tmp/joengine/Projects/SonicFusionSaturn/*.bin build_output/ 2>/dev/null || true
+          cp /tmp/joengine/Projects/SonicFusionSaturn/*.iso build_output/ 2>/dev/null || true
 
       - name: Ladda upp Saturn CD Artifact
         uses: actions/upload-artifact@v4
