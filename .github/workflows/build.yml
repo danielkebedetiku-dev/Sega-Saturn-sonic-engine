@@ -22,7 +22,9 @@ jobs:
 
       - name: Hämta Jo Engine (inkl. SH-2 GCC & SGL)
         run: |
-          git clone --depth 1 https://github.com /tmp/joengine
+          HOST="https://github.com"
+          REPO="johannes-fetz/joengine.git"
+          git clone --depth 1 "${HOST}/${REPO}" /tmp/joengine
 
       - name: Kopiera projektet till Jo Engine och kompilera
         run: |
