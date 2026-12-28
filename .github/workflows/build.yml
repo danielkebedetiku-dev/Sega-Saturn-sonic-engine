@@ -29,12 +29,24 @@ jobs:
           sed -i 's/ makefile//g' /tmp/joengine/Compiler/COMMON/jo_engine_makefile
           echo "#define JO_COMPILE_WITH_3D_SUPPORT" >> /tmp/joengine/jo_engine/jo/conf.h
 
-      - name: Länka src & reference och kompilera för Saturn
+      - name: Hämta Sonic Z-Treme Assets (Sprites, Modeller & Zoner)
+        run: |
+          HOST="https://github.com"
+          ZT_REPO="Maxime-XL2/SONIC-Z-TREME.git"
+          git clone --depth 1 "${HOST}/${ZT_REPO}" /tmp/ztreme
+
+      - name: Länka src, reference & cd-assets och kompilera för Saturn
         run: |
           PROJ_DIR="/tmp/joengine/Projects/SonicFusionSaturn"
           mkdir -p "${PROJ_DIR}/cd"
+
+          # Kopiera Z-Tremes CD-assets (MODELS, SPRITES, zoner) som grund
+          cp -r "/tmp/ztreme/Projects/SONIC Z-TREME/cd/"* "${PROJ_DIR}/cd/" 2>/dev/null || true
+
+          # Kopiera in dina egna filer från GitHub-repot ovanpå
           cp -r src "${PROJ_DIR}/"
           [ -d reference ] && cp -r reference "${PROJ_DIR}/" || true
+          [ -d cd ] && cp -r cd/* "${PROJ_DIR}/cd/" 2>/dev/null || true
           [ -f makefile ] && cp makefile "${PROJ_DIR}/" || true
           [ -f Makefile ] && cp Makefile "${PROJ_DIR}/" || true
 
