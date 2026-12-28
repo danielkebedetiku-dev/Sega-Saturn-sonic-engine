@@ -1,6 +1,10 @@
 #ifndef FUSION_TYPES_H
 #define FUSION_TYPES_H
 
+#ifndef JO_COMPILE_WITH_3D_SUPPORT
+#define JO_COMPILE_WITH_3D_SUPPORT
+#endif
+
 #include <jo/jo.h>
 
 /* Använd Jo Engines garanterade 16.16 fastpunkts- och vinkeltyper */
@@ -28,13 +32,13 @@ typedef short ANGLE;
 #define slTranslate(x,y,z)  jo_3d_translate_matrix_fixed((x), (y), (z))
 #endif
 #ifndef slRotX
-#define slRotX(a)           jo_3d_rotate_matrix_x(a)
+#define slRotX(a)           jo_3d_rotate_matrix((a), 0, 0)
 #endif
 #ifndef slRotY
-#define slRotY(a)           jo_3d_rotate_matrix_y(a)
+#define slRotY(a)           jo_3d_rotate_matrix(0, (a), 0)
 #endif
 #ifndef slRotZ
-#define slRotZ(a)           jo_3d_rotate_matrix_z(a)
+#define slRotZ(a)           jo_3d_rotate_matrix(0, 0, (a))
 #endif
 
 typedef struct {
