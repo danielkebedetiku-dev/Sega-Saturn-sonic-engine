@@ -1,3 +1,4 @@
+
 #include <jo/jo.h>
 #include "core/fusion_types.h"
 #include "physics/player.h"
@@ -28,7 +29,7 @@ static void main_game_loop(void) {
     /* Uppdatera fysik, kamera och 3D-rendering */
     fusion_player_update(&player);
     fusion_camera_update(&camera, &player);
-    fusion_render_scene(&player);
+    fusion_render_scene(&player, &camera);
 
     /* VDP2 Debug HUD */
     jo_printf(1, 1, "SONIC FUSION ENGINE (SATURN)");
