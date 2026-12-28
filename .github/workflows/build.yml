@@ -14,11 +14,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Installera beroenden för SH-2 GCC
+      - name: Installera beroenden för SH-2 GCC & Saturn ISO
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y libc6:i386 libstdc++6:i386 libncurses6:i386
+          sudo apt-get install -y libc6:i386 libstdc++6:i386 libncurses6:i386 genisoimage
 
       - name: Hämta Jo Engine (inkl. SH-2 GCC & SGL)
         run: |
@@ -30,7 +30,7 @@ jobs:
 
       - name: Kopiera projektet till Jo Engine och kompilera
         run: |
-          mkdir -p /tmp/joengine/Projects/SonicFusionSaturn
+          mkdir -p /tmp/joengine/Projects/SonicFusionSaturn/cd
           cp -r * /tmp/joengine/Projects/SonicFusionSaturn/
           cd /tmp/joengine/Projects/SonicFusionSaturn
           export JO_ENGINE_DIR=/tmp/joengine/jo_engine
@@ -48,9 +48,8 @@ jobs:
       - name: Paketera utdata (.cue / .bin / .iso)
         run: |
           mkdir -p build_output
-          cp /tmp/joengine/Projects/SonicFusionSaturn/*.cue build_output/ 2>/dev/null || true
-          cp /tmp/joengine/Projects/SonicFusionSaturn/*.bin build_output/ 2>/dev/null || true
-          cp /tmp/joengine/Projects/SonicFusionSaturn/*.iso build_output/ 2>/dev/null || true
+          find /tmp/joengine/Projects/SonicFusionSaturn -maxdepth 3 \( -name "*.cue" -o -name "*.bin" -o -name "*.iso" -o -name "*.elf" \) -exec cp {} build_output/ \;
+          ls -la build_output/
 
       - name: Ladda upp Saturn CD Artifact
         uses: actions/upload-artifact@v4
