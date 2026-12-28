@@ -1,0 +1,41 @@
+#ifndef FUSION_TYPES_H
+#define FUSION_TYPES_H
+
+#include <jo/jo.h>
+
+/* Saturn 16.16 fastpunktsmatematik (ersätter float från Sonic R & X-treme) */
+#define FX_SHIFT        16
+#define INT_TO_FX(x)    ((FIXED)((x) << FX_SHIFT))
+#define FLOAT_TO_FX(x)  ((FIXED)((x) * 65536.0f))
+#define FX_MUL(a, b)    slMulFX((a), (b))
+#define FX_DIV(a, b)    slDivFX((a), (b))
+
+typedef struct {
+    FIXED x;
+    FIXED y;
+    FIXED z;
+} FusionVec3;
+
+typedef enum {
+    MODE_3D_OPEN = 0,       /* Sonic R + Z-Treme fri 3D-rörelse */
+    MODE_XTREME_GRAVITY,    /* Sonic X-treme World Rotation (väggar/loopar) */
+    MODE_3DBLAST_SPECIAL    /* Sonic 3D Blast VDP2-horisont + VDP1-bana */
+} EngineMode;
+
+typedef struct {
+    FusionVec3 pos;         /* Position i 3D-världen */
+    FusionVec3 vel;         /* Hastighetsvektor (från Sonic R physics) */
+    FusionVec3 up_dir;      /* Gravitationsnormal (0, 1, 0) eller roterad (X-treme) */
+    ANGLE yaw;              /* Horisontell vinkel */
+    ANGLE pitch;            /* Marklutning (från Sonic R ground_collision) */
+    ANGLE roll;             /* Kamerarullning (från X-treme) */
+    FIXED ground_speed;     /* Fart längs marken */
+    FIXED top_speed;
+    FIXED accel;
+    FIXED friction;
+    bool grounded;
+    bool spinning;
+    EngineMode mode;
+} FusionPlayer;
+
+#endif
