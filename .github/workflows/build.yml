@@ -19,6 +19,7 @@ jobs:
           sudo dpkg --add-architecture i386
           sudo apt-get update
           sudo apt-get install -y libc6:i386 libstdc++6:i386 libncurses6:i386 genisoimage
+          sudo ln -sf /usr/bin/genisoimage /usr/local/bin/mkisofs
 
       - name: Hämta Jo Engine (inkl. SH-2 GCC & SGL)
         run: |
@@ -43,24 +44,16 @@ jobs:
           make clean
           make JO_GLOBAL_DEFINES="-DJO_COMPILE_WITH_3D_SUPPORT -DJO_COMPILE_USING_SGL -Isrc -Ireference/z_treme -Ireference/sonic_r"
 
-      - name: Skapa komplett Sega Saturn ISO & CUE
+      - name: Paketera regionsfri Saturn ISO (JUE)
         run: |
           PROJ_DIR="/tmp/joengine/Projects/SonicFusionSaturn"
-          mkdir -p build_output /tmp/saturn_disc
+          mkdir -p build_output
 
-          # Hitta alla genererade binärfiler i projektet
-          find "${PROJ_DIR}" -maxdepth 3 -type f \( -name "*.bin" -o -name "*.iso" -o -name "*.elf" \) -exec cp {} build_output/ \;
-
-          # Hitta spelbinären (sl.bin eller game.bin eller liknande) och packa med IP.BIN
-          GAME_BIN=$(find build_output -name "*.bin" ! -name "IP.BIN" | head -n 1)
-          IP_BIN=$(find /tmp/joengine -name "IP.BIN" | head -n 1)
-
-          if [ -n "${GAME_BIN}" ] && [ -n "${IP_BIN}" ]; then
-            cp "${GAME_BIN}" /tmp/saturn_disc/0.BIN
-            genisoimage -sysid "SEGA SATURN" -volid "SONIC_FUSION" -generic-boot "${IP_BIN}" -o build_output/SonicFusionSaturn.iso /tmp/saturn_disc
+          # Använd Jo Engines genererade game.iso + game.cue (som nu byggs med mkisofs)
+          cp "${PROJ_DIR}/game.iso" build_output/SonicFusionSaturn.iso 2>/dev/null || true
+          if [ -f build_output/SonicFusionSaturn.iso ]; then
             printf 'FILE "SonicFusionSaturn.iso" BINARY\n  TRACK 01 MODE1/2048\n    INDEX 01 00:00:00\n' > build_output/SonicFusionSaturn.cue
           fi
-
           ls -lh build_output/
 
       - name: Ladda upp Saturn CD Artifact
