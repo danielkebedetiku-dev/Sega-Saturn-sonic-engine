@@ -14,6 +14,29 @@ typedef short ANGLE;
 #define FX_MUL(a, b)    jo_fixed_mult((a), (b))
 #define FX_DIV(a, b)    jo_fixed_div((a), (b))
 
+/* Brygga mellan SGL-makron och Jo Engines inbyggda 3D/matte-funktioner */
+#ifndef DEGtoANG
+#define DEGtoANG(d)         jo_DEGtoANG(d)
+#endif
+#ifndef slSin
+#define slSin(a)            jo_sin(a)
+#endif
+#ifndef slCos
+#define slCos(a)            jo_cos(a)
+#endif
+#ifndef slTranslate
+#define slTranslate(x,y,z)  jo_3d_translate_matrix_fixed((x), (y), (z))
+#endif
+#ifndef slRotX
+#define slRotX(a)           jo_3d_rotate_matrix_x(a)
+#endif
+#ifndef slRotY
+#define slRotY(a)           jo_3d_rotate_matrix_y(a)
+#endif
+#ifndef slRotZ
+#define slRotZ(a)           jo_3d_rotate_matrix_z(a)
+#endif
+
 typedef struct {
     FIXED x;
     FIXED y;
