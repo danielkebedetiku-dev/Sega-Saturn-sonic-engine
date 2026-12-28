@@ -1,0 +1,42 @@
+name: Build Sega Saturn ISO
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Uses a pre-built Docker environment with SH-2 GCC, SGL, and Jo Engine installed
+    container:
+      image: willll/jo-engine:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Link project into Jo Engine workspace
+        run: |
+          mkdir -p /jo_engine/Projects/SonicFusionSaturn
+          cp -r * /jo_engine/Projects/SonicFusionSaturn/
+
+      - name: Compile Sega Saturn binary & CD image
+        working-directory: /jo_engine/Projects/SonicFusionSaturn
+        run: |
+          make clean
+          make
+
+      - name: Package output (.cue / .bin / .iso)
+        run: |
+          mkdir -p build_output
+          cp /jo_engine/Projects/SonicFusionSaturn/*.cue build_output/ 2>/dev/null || true
+          cp /jo_engine/Projects/SonicFusionSaturn/*.bin build_output/ 2>/dev/null || true
+          cp /jo_engine/Projects/SonicFusionSaturn/*.iso build_output/ 2>/dev/null || true
+
+      - name: Upload Saturn CD Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SonicFusionSaturn-Build
+          path: build_output/
