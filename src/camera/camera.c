@@ -14,15 +14,18 @@ void fusion_camera_update(FusionCamera *cam, const FusionPlayer *p) {
     FIXED cos_yaw = slCos(p->yaw);
 
     if (p->mode == MODE_3DBLAST_SPECIAL) {
+        /* Sonic 3D Blast Special Stage: fast kamera bakom spelaren i tunneln */
         desired.x = FX_MUL(p->pos.x, FLOAT_TO_FX(0.5f));
         desired.y = p->pos.y + INT_TO_FX(28);
         desired.z = p->pos.z - INT_TO_FX(65);
     } else {
+        /* Sonic R elastisk 3D-kamera som släpar mjukt i kurvor */
         desired.x = p->pos.x - FX_MUL(sin_yaw, cam->dist);
         desired.y = p->pos.y + cam->height;
         desired.z = p->pos.z - FX_MUL(cos_yaw, cam->dist);
     }
 
+    /* Mjuk interpolation (lerp 25 % per bildruta) */
     cam->pos.x += (desired.x - cam->pos.x) >> 2;
     cam->pos.y += (desired.y - cam->pos.y) >> 2;
     cam->pos.z += (desired.z - cam->pos.z) >> 2;
@@ -31,9 +34,9 @@ void fusion_camera_update(FusionCamera *cam, const FusionPlayer *p) {
     cam->target.y = p->pos.y + INT_TO_FX(8);
     cam->target.z = p->pos.z;
 
-    slLookAt(
-        (FIXED *)&cam->pos,
-        (FIXED *)&cam->target,
-        p->roll
+    /* Uppdatera Jo Engines 3D-kamera */
+    jo_3d_camera_look_at(
+        cam->pos.x >> 16, cam->pos.y >> 16, cam->pos.z >> 16,
+        cam->target.x >> 16, cam->target.y >> 16, cam->target.z >> 16
     );
 }
