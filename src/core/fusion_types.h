@@ -9,7 +9,7 @@ typedef short ANGLE;
 
 /* Saturn 16.16 fastpunktsmatematik */
 #define FX_SHIFT        16
-#define INT_TO_FX(x)    ((FIXED)((x) << FX_SHIFT))
+#define INT_TO_FX(x)    ((FIXED)((x) * 65536))
 #define FLOAT_TO_FX(x)  ((FIXED)((x) * 65536.0f))
 #define FX_MUL(a, b)    jo_fixed_mult((a), (b))
 #define FX_DIV(a, b)    jo_fixed_div((a), (b))
