@@ -1,4 +1,4 @@
-# Makefile för SonicFusionSaturn (Jo Engine + SGL + Z-Treme)
+# makefile för SonicFusionSaturn (Jo Engine + SGL + Z-Treme)
 JO_ENGINE_DIR ?= /tmp/joengine/jo_engine
 JO_COMPILE_WITH_3D_SUPPORT = 1
 JO_COMPILE_USING_SGL = 1
