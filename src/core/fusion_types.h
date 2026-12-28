@@ -3,12 +3,16 @@
 
 #include <jo/jo.h>
 
-/* Saturn 16.16 fastpunktsmatematik (ersätter float från Sonic R & X-treme) */
+/* Använd Jo Engines garanterade 16.16 fastpunkts- och vinkeltyper */
+typedef jo_fixed FIXED;
+typedef short ANGLE;
+
+/* Saturn 16.16 fastpunktsmatematik */
 #define FX_SHIFT        16
 #define INT_TO_FX(x)    ((FIXED)((x) << FX_SHIFT))
 #define FLOAT_TO_FX(x)  ((FIXED)((x) * 65536.0f))
-#define FX_MUL(a, b)    slMulFX((a), (b))
-#define FX_DIV(a, b)    slDivFX((a), (b))
+#define FX_MUL(a, b)    jo_fixed_mult((a), (b))
+#define FX_DIV(a, b)    jo_fixed_div((a), (b))
 
 typedef struct {
     FIXED x;
