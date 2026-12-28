@@ -14,11 +14,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Installera beroenden för SH-2 GCC & Saturn ISO
+      - name: Installera beroenden för SH-2 GCC & Saturn CHD
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y libc6:i386 libstdc++6:i386 libncurses6:i386 genisoimage
+          sudo apt-get install -y libc6:i386 libstdc++6:i386 libncurses6:i386 genisoimage mame-tools
           sudo ln -sf /usr/bin/genisoimage /usr/local/bin/mkisofs
 
       - name: Hämta Jo Engine (inkl. SH-2 GCC & SGL)
@@ -44,15 +44,15 @@ jobs:
           make clean
           make JO_GLOBAL_DEFINES="-DJO_COMPILE_WITH_3D_SUPPORT -DJO_COMPILE_USING_SGL -Isrc -Ireference/z_treme -Ireference/sonic_r"
 
-      - name: Paketera regionsfri Saturn ISO (JUE)
+      - name: Paketera som Sega Saturn CHD & CUE/ISO
         run: |
           PROJ_DIR="/tmp/joengine/Projects/SonicFusionSaturn"
           mkdir -p build_output
 
-          # Använd Jo Engines genererade game.iso + game.cue (som nu byggs med mkisofs)
           cp "${PROJ_DIR}/game.iso" build_output/SonicFusionSaturn.iso 2>/dev/null || true
           if [ -f build_output/SonicFusionSaturn.iso ]; then
             printf 'FILE "SonicFusionSaturn.iso" BINARY\n  TRACK 01 MODE1/2048\n    INDEX 01 00:00:00\n' > build_output/SonicFusionSaturn.cue
+            chdman createcd -i build_output/SonicFusionSaturn.cue -o build_output/SonicFusionSaturn.chd
           fi
           ls -lh build_output/
 
