@@ -35,7 +35,7 @@ void fusion_camera_update(FusionCamera *cam, const FusionPlayer *p) {
     cam->target.z = p->pos.z;
 
     /* Uppdatera Jo Engines 3D-kamera */
-    jo_3d_camera_look_at(
+    jo_3d_set_camera_look_at(
         cam->pos.x >> 16, cam->pos.y >> 16, cam->pos.z >> 16,
         cam->target.x >> 16, cam->target.y >> 16, cam->target.z >> 16
     );
