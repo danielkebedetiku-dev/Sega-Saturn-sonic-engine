@@ -7,18 +7,15 @@
 
 #include <jo/jo.h>
 
-/* Använd Jo Engines garanterade 16.16 fastpunkts- och vinkeltyper */
 typedef jo_fixed FIXED;
 typedef short ANGLE;
 
-/* Saturn 16.16 fastpunktsmatematik */
 #define FX_SHIFT        16
 #define INT_TO_FX(x)    ((FIXED)((x) * 65536))
 #define FLOAT_TO_FX(x)  ((FIXED)((x) * 65536.0f))
 #define FX_MUL(a, b)    jo_fixed_mult((a), (b))
 #define FX_DIV(a, b)    jo_fixed_div((a), (b))
 
-/* Brygga mellan SGL-makron och Jo Engines inbyggda 3D/matte-funktioner */
 #ifndef DEGtoANG
 #define DEGtoANG(d)         jo_DEGtoANG(d)
 #endif
@@ -54,16 +51,18 @@ typedef enum {
 } EngineMode;
 
 typedef struct {
-    FusionVec3 pos;         /* Position i 3D-världen */
-    FusionVec3 vel;         /* Hastighetsvektor (från Sonic R physics) */
-    FusionVec3 up_dir;      /* Gravitationsnormal (0, 1, 0) eller roterad (X-treme) */
-    ANGLE yaw;              /* Horisontell vinkel */
-    ANGLE pitch;            /* Marklutning (från Sonic R ground_collision) */
-    ANGLE roll;             /* Kamerarullning (från X-treme) */
-    FIXED ground_speed;     /* Fart längs marken */
+    FusionVec3 pos;
+    FusionVec3 vel;
+    FusionVec3 up_dir;
+    ANGLE yaw;
+    ANGLE pitch;
+    ANGLE roll;
+    FIXED ground_speed;
     FIXED top_speed;
     FIXED accel;
     FIXED friction;
+    int rings;
+    int cd_assets_ok;
     bool grounded;
     bool spinning;
     EngineMode mode;
